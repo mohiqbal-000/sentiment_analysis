@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f3f3">
+  <title>Sentiment Analysis Project Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Project report home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>PROJECT REPORT</span>
+    </a>
+    <div class="topbar-right">
+      <span class="edition">ML ALGORITHMS <i></i> PROJECT 02</span>
+      <span class="model-state {{ 'is-ready' if model_ready else 'is-pending' }}">
+        <span class="state-dot"></span>{{ 'MODEL READY' if model_ready else 'MODEL NOT TRAINED' }}
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Project 2 · Sentiment Analysis</div>
+      <h1 id="page-title">Sentiment Analysis Using Classification and SVM</h1>
+      <p class="intro-copy">Text review classification with Logistic Regression and Support Vector Machines</p>
+    </section>
+
+    <section class="analysis-grid" aria-label="Sentiment analysis">
+      <section class="input-panel">
+        <div class="panel-heading">
+          <div><span class="step-number">01</span><h2>Review Text</h2></div>
+          <span class="field-hint">PASTE OR WRITE</span>
+        </div>
+        <label class="sr-only" for="review-text">Enter a movie review</label>
+        <textarea id="review-text" maxlength="10000" placeholder="The performances were wonderful, but the story never quite found its way..." spellcheck="true"></textarea>
+        <div class="input-meta"><span id="char-count">0 / 10,000</span><span>ENGLISH TEXT</span></div>
+        <div class="form-footer">
+          <div class="sample-controls" aria-label="Load a sample review">
+            <span class="sample-label">TRY A SAMPLE</span>
+            <button type="button" class="sample-button" data-sample="positive">Positive</button>
+            <button type="button" class="sample-button" data-sample="negative">Negative</button>
+          </div>
+          <button id="analyze-button" class="analyze-button" type="button" {% if not model_ready %}disabled{% endif %}>
+            <span>Analyze Review</span><span class="button-arrow" aria-hidden="true">&#8599;</span>
+          </button>
+        </div>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </section>
+
+      <section class="result-panel" aria-live="polite" aria-atomic="true">
+        <div class="result-topline"><span class="step-number">02</span><span>MODEL READING</span></div>
+        <div id="result-empty" class="result-empty">
+          <div class="signal-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p>Your reading<br>will appear here.</p>
+          <span class="result-empty-note">A review, distilled to its sentiment.</span>
+        </div>
+        <div id="result-content" class="result-content" hidden>
+          <div id="sentiment-symbol" class="sentiment-symbol" aria-hidden="true"></div>
+          <span class="result-label">PREDICTED SENTIMENT</span>
+          <h2 id="sentiment-value">Positive</h2>
+          <div class="confidence-line"><span id="confidence-label">MODEL SCORE</span><strong id="confidence-value">--</strong></div>
+          <div class="confidence-track"><span id="confidence-bar"></span></div>
+          <p id="result-model" class="result-model"></p>
+        </div>
+        <div id="result-loading" class="result-loading" hidden><span></span>Reading the review...</div>
+        <div class="result-foot"><span>CLASSIFICATION</span><span>POSITIVE / NEGATIVE</span></div>
+      </section>
+    </section>
+
+    <section class="metrics-section" aria-labelledby="metrics-title">
+      <div class="metrics-heading">
+        <div class="metrics-heading-title"><span class="step-number">03</span><h2 id="metrics-title">Model Snapshot</h2></div>
+        <span class="metrics-source">{{ metrics.get('model_name', 'AWAITING TRAINING')|upper }}</span>
+      </div>
+      {% if metrics %}
+      <div class="metric-list">
+        <div class="metric"><span>ACCURACY</span><strong>{{ '%.1f'|format(metrics.get('accuracy', 0) * 100) }}<small>%</small></strong></div>
+        <div class="metric"><span>PRECISION</span><strong>{{ '%.1f'|format(metrics.get('precision', 0) * 100) }}<small>%</small></strong></div>
+        <div class="metric"><span>RECALL</span><strong>{{ '%.1f'|format(metrics.get('recall', 0) * 100) }}<small>%</small></strong></div>
+        <div class="metric"><span>F1 SCORE</span><strong>{{ '%.1f'|format(metrics.get('f1', 0) * 100) }}<small>%</small></strong></div>
+        <div class="metric"><span>ROC AUC</span><strong>{{ '%.3f'|format(metrics.get('roc_auc', 0)) }}</strong></div>
+      </div>
+      <div class="model-detail">{{ metrics.get('test_rows', 0) }} held-out reviews <span>·</span> {{ metrics.get('cross_validation_folds', 0) }}-fold cross-validation</div>
+      {% else %}
+      <div class="metrics-empty">Train the classifiers to populate held-out test metrics and evaluation plots.</div>
+      {% endif %}
+    </section>
+
+    <section class="report-section" aria-labelledby="project-introduction">
+      <h2 id="project-introduction">1. Project Introduction</h2>
+      <p>This project develops and compares machine-learning classifiers that identify whether a text review expresses positive or negative sentiment.</p>
+    </section>
+
+    <section class="report-section" aria-labelledby="data-title">
+      <h2 id="data-title">2. Data Collection and Preprocessing</h2>
+      <div>
+        <p>The application uses labeled text reviews. The text is HTML-decoded, cleaned of markup and whitespace, converted into TF-IDF features, and prepared with unigram and bigram representations.</p>
+        <p>English stop words are removed while negation terms such as <em>not</em>, <em>no</em> and <em>nor</em> are retained.</p>
+      </div>
+    </section>
+
+    <section class="report-section" aria-labelledby="models-title">
+      <h2 id="models-title">3. Model Building</h2>
+      <ul>
+        <li>Logistic Regression</li>
+        <li>Linear Support Vector Machine</li>
+        <li>Radial Basis Function Support Vector Machine</li>
+      </ul>
+      <p>Classifier hyperparameters are selected using stratified cross-validation.</p>
+    </section>
+
+    <section class="report-section" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">4. Model Evaluation</h2>
+      <p>The selected model is evaluated on held-out reviews using accuracy, precision, recall, F1-score and ROC AUC. Confusion-matrix and ROC plots are generated by the training pipeline.</p>
+    </section>
+
+    <footer class="page-footer">
+      <span>SENTIMENT CLASSIFICATION PROJECT</span>
+      <span>{{ metrics.get('dataset_name', 'IMDb')|upper }} REVIEW DATA <b>·</b> 2026</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: review-signal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python train.py --sample-size 5000 --cv 2 --jobs 1
+    startCommand: gunicorn app:app
+    healthCheckPath: /
